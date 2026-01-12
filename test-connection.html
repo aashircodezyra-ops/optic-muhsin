@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend-Backend Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .test-item {
+            background: #2a2a2a;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #4a4a4a;
+        }
+        .success {
+            border-left-color: #10b981;
+        }
+        .error {
+            border-left-color: #ef4444;
+        }
+        .loading {
+            border-left-color: #f59e0b;
+        }
+        button {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #059669;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        h1 {
+            color: #10b981;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Frontend-Backend Connection Test</h1>
+    <p>Yeh page aapko dikhayega ki frontend backend se properly connect hai ya nahi.</p>
+    
+    <button onclick="runAllTests()">🚀 Run All Tests</button>
+    
+    <div id="results"></div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        
+        function addResult(title, status, message) {
+            const resultsDiv = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-item ${status}`;
+            div.innerHTML = `
+                <strong>${title}</strong>
+                <div class="result">${message}</div>
+            `;
+            resultsDiv.appendChild(div);
+        }
+        
+        async function testHealth() {
+            addResult('Health Check', 'loading', 'Testing...');
+            try {
+                const response = await fetch(`${API_URL}/api/health`);
+                const data = await response.json();
+                if (response.ok) {
+                    addResult('✅ Health Check', 'success', JSON.stringify(data, null, 2));
+                } else {
+                    addResult('❌ Health Check', 'error', `HTTP ${response.status}: ${JSON.stringify(data, null, 2)}`);
+                }
+            } catch (error) {
+                addResult('❌ Health Check', 'error', `Error: ${error.message}\n\nPossible issues:\n- Backend server not running\n- Wrong port (expected: 5000)\n- CORS issue\n- Network error`);
+            }
+        }
+        
+        async function testAPIStatus() {
+            addResult('API Status', 'loading', 'Testing...');
+            try {
+                const response = await fetch(`${API_URL}/api/status`);
+                const data = await response.json();
+                if (response.ok) {
+                    addResult('✅ API Status', 'success', JSON.stringify(data, null, 2));
+                } else {
+                    addResult('❌ API Status', 'error', `HTTP ${response.status}: ${JSON.stringify(data, null, 2)}`);
+                }
+            } catch (error) {
+                addResult('❌ API Status', 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testFootballAPI() {
+            addResult('Football API', 'loading', 'Testing...');
+            try {
+                const response = await fetch(`${API_URL}/api/football/live`);
+                const data = await response.json();
+                if (response.ok) {
+                    const count = data.data?.matches?.length || 0;
+                    addResult('✅ Football API', 'success', `Status: ${data.success}\nLive Matches: ${count}\n\n${JSON.stringify(data, null, 2).substring(0, 500)}...`);
+                } else {
+                    addResult('❌ Football API', 'error', `HTTP ${response.status}: ${JSON.stringify(data, null, 2)}`);
+                }
+            } catch (error) {
+                addResult('❌ Football API', 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testBasketballAPI() {
+            addResult('Basketball API', 'loading', 'Testing...');
+            try {
+                const response = await fetch(`${API_URL}/api/basketball/live`);
+                const data = await response.json();
+                if (response.ok) {
+                    const count = data.data?.matches?.length || 0;
+                    addResult('✅ Basketball API', 'success', `Status: ${data.success}\nLive Matches: ${count}\n\n${JSON.stringify(data, null, 2).substring(0, 500)}...`);
+                } else {
+                    addResult('❌ Basketball API', 'error', `HTTP ${response.status}: ${JSON.stringify(data, null, 2)}`);
+                }
+            } catch (error) {
+                addResult('❌ Basketball API', 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testNewsAPI() {
+            addResult('News API', 'loading', 'Testing...');
+            try {
+                const response = await fetch(`${API_URL}/api/news?limit=5`);
+                const data = await response.json();
+                if (response.ok) {
+                    const count = data.articles?.length || 0;
+                    addResult('✅ News API', 'success', `Status: ${data.success}\nArticles: ${count}\n\n${JSON.stringify(data, null, 2).substring(0, 500)}...`);
+                } else {
+                    addResult('❌ News API', 'error', `HTTP ${response.status}: ${JSON.stringify(data, null, 2)}`);
+                }
+            } catch (error) {
+                addResult('❌ News API', 'error', `Error: ${error.message}`);
+            }
+        }
+        
+        async function testCORS() {
+            addResult('CORS Test', 'loading', 'Testing...');
+            try {
+                const response = await fetch(`${API_URL}/api/health`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                const corsHeaders = {
+                    'Access-Control-Allow-Origin': response.headers.get('Access-Control-Allow-Origin'),
+                    'Access-Control-Allow-Methods': response.headers.get('Access-Control-Allow-Methods'),
+                    'Access-Control-Allow-Headers': response.headers.get('Access-Control-Allow-Headers'),
+                };
+                
+                if (response.ok) {
+                    addResult('✅ CORS Test', 'success', `CORS Headers:\n${JSON.stringify(corsHeaders, null, 2)}\n\n✅ CORS is properly configured!`);
+                } else {
+                    addResult('⚠️ CORS Test', 'error', `HTTP ${response.status}\nCORS Headers: ${JSON.stringify(corsHeaders, null, 2)}`);
+                }
+            } catch (error) {
+                if (error.message.includes('CORS')) {
+                    addResult('❌ CORS Test', 'error', `CORS Error: ${error.message}\n\nBackend CORS configuration check karein.`);
+                } else {
+                    addResult('❌ CORS Test', 'error', `Error: ${error.message}`);
+                }
+            }
+        }
+        
+        async function runAllTests() {
+            document.getElementById('results').innerHTML = '';
+            addResult('🚀 Starting Tests...', 'loading', 'Please wait...');
+            
+            await testHealth();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testCORS();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testAPIStatus();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testFootballAPI();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testBasketballAPI();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testNewsAPI();
+            
+            addResult('✅ All Tests Complete', 'success', 'Check results above. Agar sab green hain, to connection perfect hai! 🎉');
+        }
+        
+        // Auto-run on page load
+        window.onload = () => {
+            setTimeout(runAllTests, 1000);
+        };
+    </script>
+</body>
+</html>
